@@ -2,6 +2,7 @@ import pygame
 import json
 from camera import Camera
 from input_handler import InputHandler
+from inventory import ITEM_DATA
 from utils import resource_path
 import time
 import random
@@ -23,10 +24,13 @@ class WorldState:
         self.items_state = {}
         self.near_chest_data = None
         self.chest_loot = {}
+        self.get_items = []
+        self.get = False
         self.map_name = "World_1"
         self.game.type_map = self.map_name
         self.near_item_data = None
         self.hint_font = pygame.font.Font(None, 24)
+        self.font = pygame.font.Font(None, 16)
         self.tile_size = 50
         self.direction = "right"
         self.idle_frames = {
@@ -222,6 +226,7 @@ class WorldState:
             self.tile_textures = self.tile_textures_world
 
         self.squad = self.game.resources.get_image("squad_list")
+        self.menu_received_items = self.game.resources.get_image("menu_received_items")
 
         self.world_open = self.game.resources.get_image("world_button_open")
         self.world_collect = self.game.resources.get_image("world_button_collect")
@@ -260,7 +265,7 @@ class WorldState:
 
         left = rect.left // self.tile_size
         right = (rect.right - 1) // self.tile_size
-        top = rect.top // self.tile_size
+        top = (rect.top + 75) // self.tile_size
         bottom = (rect.bottom - 1) // self.tile_size
         width = len(self.collision_data[0])
         height = len(self.collision_data)
@@ -315,8 +320,10 @@ class WorldState:
                 chest = self.near_chest_data
                 loot = self.roll_chest_loot(chest["name"])
                 for item_name, amount in loot:
-                    print(f"PASSING: item_name={item_name!r} ({type(item_name).__name__}), amount={amount!r} ({type(amount).__name__})")
+                    #print(f"PASSING: item_name={item_name!r} ({type(item_name).__name__}), amount={amount!r} ({type(amount).__name__})")
                     self.inventory.add_item(item_name, amount)
+                    self.get_items.append((item_name, amount))
+                    self.get = True
                 state = self.items_state.setdefault(chest["id"], {})
                 state["collected"] = True
                 state["respawn_at"] = 0
@@ -478,3 +485,15 @@ class WorldState:
             hint_x = item_screen_rect.x - self.game.WIDTH * 0.0183 #25
             hint_y = item_screen_rect.y - self.game.HEIGHT * 0.039 #30
             screen.blit(self.world_collect, (hint_x, hint_y))
+
+        if self.get == True:
+            screen.blit(self.menu_received_items, (10, 380))
+            items = []
+            y_txt = 400
+            for id, amount in self.get_items:
+                item = ITEM_DATA.get(id, [])
+                name_item = item.get("name")
+                items.append(name_item)
+                loots = self.font.render(f"{items[-1]} + {amount}", True, (155, 155, 155))
+                screen.blit(loots, (30, y_txt))
+                y_txt += 20

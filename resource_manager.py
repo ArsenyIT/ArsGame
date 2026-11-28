@@ -291,6 +291,9 @@ class ResourceManager:
         # ---- Иконка ----
         self.load_image(resource_path("assets/textures/icon/Icon.png"), "icon")
 
+        # ---- Меню полученных предметов ----
+        self.load_image(resource_path("assets/textures/Menu_received_items.png"), "menu_received_items")
+
         # ---- Дверь ----
         self.load_image(resource_path("assets/textures/door/GG_door.png"), "gg_door")
         self.load_image(resource_path("assets/textures/door/GG_door_inside_1.png"), "gg_door_inside_1")
