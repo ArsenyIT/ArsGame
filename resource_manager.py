@@ -107,11 +107,24 @@ class ResourceManager:
         self.load_image(resource_path("assets/textures/collision_objects/house/GG_house.png"), "gg_house")
         self.load_image(resource_path("assets/textures/collision_objects/house/Neighbour_house.png"), "neighbour_house")
             # ---- Забор ----
-        self.load_image(resource_path("assets/textures/collision_objects/fence/GG_fence_wall.png"), "gg_fence_wall")
-        self.load_image(resource_path("assets/textures/collision_objects/fence/GG_fence_left_wall.png"), "gg_fence_left_wall")
-        self.load_image(resource_path("assets/textures/collision_objects/fence/GG_fence_right_wall.png"), "gg_fence_right_wall")
-        self.load_image(resource_path("assets/textures/collision_objects/fence/GG_fence_left_angle.png"), "gg_fence_left_angle")
-        self.load_image(resource_path("assets/textures/collision_objects/fence/GG_fence_right_angle.png"), "gg_fence_right_angle")
+                # ---- ГГ ----
+        self.load_image(resource_path("assets/textures/collision_objects/fence/GG/GG_fence_wall.png"), "gg_fence_wall")
+        self.load_image(resource_path("assets/textures/collision_objects/fence/GG/GG_fence_left_wall.png"), "gg_fence_left_wall")
+        self.load_image(resource_path("assets/textures/collision_objects/fence/GG/GG_fence_right_wall.png"), "gg_fence_right_wall")
+        self.load_image(resource_path("assets/textures/collision_objects/fence/GG/GG_fence_left_angle.png"), "gg_fence_left_angle")
+        self.load_image(resource_path("assets/textures/collision_objects/fence/GG/GG_fence_right_angle.png"), "gg_fence_right_angle")
+                # ---- Большой дом ----
+        self.load_image(resource_path("assets/textures/collision_objects/fence/big_house/Big_house_fence_wall.png"), "big_house_fence_wall")
+        self.load_image(resource_path("assets/textures/collision_objects/fence/big_house/Big_house_fence_left_wall.png"),"big_house_fence_left_wall")
+        self.load_image(resource_path("assets/textures/collision_objects/fence/big_house/Big_house_fence_right_wall.png"),"big_house_fence_right_wall")
+        self.load_image(resource_path("assets/textures/collision_objects/fence/big_house/Big_house_fence_left_angle.png"),"big_house_fence_left_angle")
+        self.load_image(resource_path("assets/textures/collision_objects/fence/big_house/Big_house_fence_right_angle.png"),"big_house_fence_right_angle")
+                # ---- Сосед ----
+        self.load_image(resource_path("assets/textures/collision_objects/fence/neighbour/Neighbour_fence_wall.png"), "neighbour_fence_wall")
+        self.load_image(resource_path("assets/textures/collision_objects/fence/neighbour/Neighbour_fence_left_wall.png"),"neighbour_fence_left_wall")
+        self.load_image(resource_path("assets/textures/collision_objects/fence/neighbour/Neighbour_fence_right_wall.png"),"neighbour_fence_right_wall")
+        self.load_image(resource_path("assets/textures/collision_objects/fence/neighbour/Neighbour_fence_left_angle.png"),"neighbour_fence_left_angle")
+        self.load_image(resource_path("assets/textures/collision_objects/fence/neighbour/Neighbour_fence_right_angle.png"),"neighbour_fence_right_angle")
             # ---- Сундуки ----
         self.load_image(resource_path("assets/textures/collision_objects/chests/Old_chest.png"), "old_chest")
         self.load_image(resource_path("assets/textures/collision_objects/chests/Chest.png"), "chest")
