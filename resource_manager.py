@@ -312,3 +312,6 @@ class ResourceManager:
         self.load_image(resource_path("assets/textures/door/GG_door_inside_1.png"), "gg_door_inside_1")
         self.load_image(resource_path("assets/textures/door/GG_door_inside_2.png"), "gg_door_inside_2")
         self.load_image(resource_path("assets/textures/door/GG_door_inside_3.png"), "gg_door_inside_3")
+
+        # ---- Пин ----
+        self.load_image(resource_path("assets/textures/pin/Pin.png"), "pin")

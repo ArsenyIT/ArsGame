@@ -63,9 +63,10 @@ class WorldState:
             self.next_spawn = None
         else:
             hero_x, hero_y = DEFAULT_SPAWNS.get(self.map_name, (7000, 7500))
-        hero_width = int(self.game.WIDTH * 0.0329) #45
-        hero_height = int(self.game.HEIGHT * 0.12) #90
-        self.hero_rect = pygame.Rect(hero_x, hero_y, hero_width, hero_height)
+        self.hero_width = int(self.game.WIDTH * 0.0329) #45
+        self.hero_height = int(self.game.HEIGHT * 0.12) #90
+        self.hero_rect = pygame.Rect(hero_x, hero_y, self.hero_width, self.hero_height)
+        self.game.hero_pos = (hero_x // 50 + self.hero_width // 2 + 120, hero_y // 50 + self.hero_height // 2 + 450)
         with open(resource_path("assets/data/items_state.json"), "r", encoding="utf-8") as f:
             all_state = json.load(f)
         self.items_state = all_state.get(self.map_name, {})
@@ -265,7 +266,7 @@ class WorldState:
 
         left = rect.left // self.tile_size
         right = (rect.right - 1) // self.tile_size
-        top = (rect.top + 75) // self.tile_size
+        top = rect.top // self.tile_size
         bottom = (rect.bottom - 1) // self.tile_size
         width = len(self.collision_data[0])
         height = len(self.collision_data)
@@ -378,6 +379,8 @@ class WorldState:
         new_rect_y = self.hero_rect.move(0, dy)
         if not self.check_tile_collision(new_rect_y) and not any(new_rect_y.colliderect(r) for r, _ in self.collision_rects):
             self.hero_rect.y = new_rect_y.y
+
+        self.game.hero_pos = (self.hero_rect.x // 50 + self.hero_width // 2 + 120, self.hero_rect.y // 50 + self.hero_height // 2 + 445)
 
         self.camera.update(self.hero_rect)
 
@@ -494,6 +497,6 @@ class WorldState:
                 item = ITEM_DATA.get(id, [])
                 name_item = item.get("name")
                 items.append(name_item)
-                loots = self.font.render(f"{items[-1]} + {amount}", True, (155, 155, 155))
+                loots = self.font.render(f"{items[-1]} + {amount}", True, (150, 150, 150))
                 screen.blit(loots, (30, y_txt))
                 y_txt += 20

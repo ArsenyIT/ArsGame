@@ -13,6 +13,8 @@ class MapState:
         elif self.type_map == "House":
             self.map = self.game.resources.get_image("gg_house_map_1")
 
+        self.hero_pin = self.game.resources.get_image("pin")
+
     def on_exit(self):
         print("Выход из карт")
 
@@ -22,3 +24,5 @@ class MapState:
 
     def draw(self, screen):
         screen.blit(self.map, (0,0))
+        if self.type_map == "World_1":
+            screen.blit(self.hero_pin, self.game.hero_pos)

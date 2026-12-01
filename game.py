@@ -15,6 +15,7 @@ class Game:
         self.load_states()
         self.change_state("world") # Начальное состояние
         self.type_map = "World_1"
+        self.hero_pos = (260, 595)
         self.selected_character_index = 0
 
     def load_states(self):
