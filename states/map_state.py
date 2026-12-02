@@ -25,4 +25,4 @@ class MapState:
     def draw(self, screen):
         screen.blit(self.map, (0,0))
         if self.type_map == "World_1":
-            screen.blit(self.hero_pin, self.game.hero_pos)
+            screen.blit(self.hero_pin, self.game.map_pos)

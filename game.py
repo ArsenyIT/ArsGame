@@ -15,7 +15,9 @@ class Game:
         self.load_states()
         self.change_state("world") # Начальное состояние
         self.type_map = "World_1"
-        self.hero_pos = (260, 595)
+        self.map_pos = (260, 595)
+        self.hero_pos = (0, 0)
+        self.position_modified = False
         self.selected_character_index = 0
 
     def load_states(self):
@@ -87,5 +89,9 @@ class Game:
         if self.player.modified:
             self.player.save_party(resource_path("assets/data/party_save.json"))
             saved = True
+        if self.position_modified or self.state.position_modified:
+            self.player.save_position(resource_path("assets/data/position.json"), self.hero_pos)
+            saved = True
+            self.position_modified = False
         if saved:
             print("Всё сохранено")

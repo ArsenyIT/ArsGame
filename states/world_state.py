@@ -1,3 +1,5 @@
+from idlelib.iomenu import encoding
+
 import pygame
 import json
 from camera import Camera
@@ -20,6 +22,8 @@ class WorldState:
     def __init__(self, game):
         self.game = game
         self.inventory = game.player.inventory
+        self.position_modified = False
+        self.amount_save = 0
         self.items = []
         self.items_state = {}
         self.near_chest_data = None
@@ -63,6 +67,10 @@ class WorldState:
             self.next_spawn = None
         else:
             hero_x, hero_y = DEFAULT_SPAWNS.get(self.map_name, (7000, 7500))
+        with open(resource_path("assets/data/position.json"), "r", encoding="utf-8") as f:
+            self.position = json.load(f)
+            if len(self.position) > 0:
+                hero_x, hero_y = self.position[0], self.position[1]
         self.hero_width = int(self.game.WIDTH * 0.0329) #45
         self.hero_height = int(self.game.HEIGHT * 0.12) #90
         self.hero_rect = pygame.Rect(hero_x, hero_y, self.hero_width, self.hero_height)
@@ -236,7 +244,8 @@ class WorldState:
         self.overlay_rects.sort(key=lambda x: x[2])
 
     def on_exit(self):
-        pass
+        self.game.position_modified = self.position_modified
+        self.game.save_all()
 
     def try_enter_door(self, door):
         name = door["name"]
@@ -353,6 +362,7 @@ class WorldState:
 
         keys = pygame.key.get_pressed()
         self.is_moving = False
+        self.position_modified = False
         dx = 0
         dy = 0
         move_speed = 5
@@ -380,7 +390,14 @@ class WorldState:
         if not self.check_tile_collision(new_rect_y) and not any(new_rect_y.colliderect(r) for r, _ in self.collision_rects):
             self.hero_rect.y = new_rect_y.y
 
-        self.game.hero_pos = (self.hero_rect.x // 50 + self.hero_width // 2 + 120, self.hero_rect.y // 50 + self.hero_height // 2 + 445)
+        if self.position[0] != self.hero_rect.x and self.position[1] != self.hero_rect.y and self.amount_save != 0:
+            self.position_modified = True
+            self.position[0] = self.hero_rect.x
+            self.position[1] = self.hero_rect.y
+            self.amount_save += 1
+
+        self.game.map_pos = (self.hero_rect.x // 50 + self.hero_width // 2 + 120, self.hero_rect.y // 50 + self.hero_height // 2 + 445)
+        self.game.hero_pos = (self.hero_rect.x, self.hero_rect.y)
 
         self.camera.update(self.hero_rect)
 

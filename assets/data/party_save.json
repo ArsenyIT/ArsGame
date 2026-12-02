@@ -153,6 +153,28 @@
       },
       "artifact_id": "plume_1",
       "growth_key": "plume_atk"
+    },
+    "11": {
+      "level": 1,
+      "exp": 0,
+      "exp_next": 100,
+      "sub_stats": [],
+      "main_stat": {
+        "atk": 100
+      },
+      "artifact_id": "plume_1",
+      "growth_key": "plume_atk"
+    },
+    "12": {
+      "level": 1,
+      "exp": 0,
+      "exp_next": 100,
+      "sub_stats": [],
+      "main_stat": {
+        "atk": 110
+      },
+      "artifact_id": "plume_1",
+      "growth_key": "plume_atk"
     }
   },
   "weapon_data": {

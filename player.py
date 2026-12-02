@@ -131,6 +131,11 @@ class Player:
             return True
         return False
 
+    def save_position(self, filename, position):
+        with open(filename, 'w', encoding='utf-8') as f:
+            json.dump(position, f, ensure_ascii=False, indent=2)
+        print("Позиция сохранена")
+
     def save_party(self, filename):
         if os.path.exists(filename):
             shutil.copy2(filename, filename + ".backup")
