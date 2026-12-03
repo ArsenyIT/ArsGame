@@ -23,13 +23,12 @@ class WorldState:
         self.game = game
         self.inventory = game.player.inventory
         self.position_modified = False
-        self.amount_save = 0
         self.items = []
         self.items_state = {}
         self.near_chest_data = None
         self.chest_loot = {}
         self.get_items = []
-        self.get = False
+        self.gets = False
         self.map_name = "World_1"
         self.game.type_map = self.map_name
         self.near_item_data = None
@@ -53,8 +52,12 @@ class WorldState:
         self.walk_frames_index = 0
         self.idle_timer = 0.0
         self.walk_timer = 0.0
+        self.save_timer = 0.0
+        self.gets_timer = 0.0
         self.idle_interval = 0.55
         self.walk_interval = 0.25
+        self.save_interval = 5
+        self.gets_interval = 15
         self.is_moving = False
         self.next_spawn = None  # Спавн после перехода
         self.doors = []
@@ -333,7 +336,7 @@ class WorldState:
                     #print(f"PASSING: item_name={item_name!r} ({type(item_name).__name__}), amount={amount!r} ({type(amount).__name__})")
                     self.inventory.add_item(item_name, amount)
                     self.get_items.append((item_name, amount))
-                    self.get = True
+                    self.gets = True
                 state = self.items_state.setdefault(chest["id"], {})
                 state["collected"] = True
                 state["respawn_at"] = 0
@@ -386,15 +389,11 @@ class WorldState:
         new_rect_x = self.hero_rect.move(dx, 0)
         if not self.check_tile_collision(new_rect_x) and not any(new_rect_x.colliderect(r) for r, _ in self.collision_rects):
             self.hero_rect.x = new_rect_x.x
+            self.position_modified = True
         new_rect_y = self.hero_rect.move(0, dy)
         if not self.check_tile_collision(new_rect_y) and not any(new_rect_y.colliderect(r) for r, _ in self.collision_rects):
             self.hero_rect.y = new_rect_y.y
-
-        if self.position[0] != self.hero_rect.x and self.position[1] != self.hero_rect.y and self.amount_save != 0:
             self.position_modified = True
-            self.position[0] = self.hero_rect.x
-            self.position[1] = self.hero_rect.y
-            self.amount_save += 1
 
         self.game.map_pos = (self.hero_rect.x // 50 + self.hero_width // 2 + 120, self.hero_rect.y // 50 + self.hero_height // 2 + 445)
         self.game.hero_pos = (self.hero_rect.x, self.hero_rect.y)
@@ -418,6 +417,17 @@ class WorldState:
         else:
             self.walk_frames_index = 0
             self.walk_timer = 0.0
+
+        self.save_timer += dt
+        if self.save_timer >= self.save_interval:
+            self.game.position_modified = True
+            self.save_timer = 0.0
+
+        if self.gets:
+            self.gets_timer += dt
+            if self.gets_timer >= self.gets_interval:
+                self.gets = False
+                self.gets_timer = 0.0
 
         self.near_item_data = None
         for item in self.items:
@@ -483,9 +493,9 @@ class WorldState:
             if img:
                 screen.blit(img, self.camera.apply(rect))
 
-        #squad_width = int(self.game.WIDTH * 0.18)
-        #squad_height = int(self.game.HEIGHT * 0.45)
-        #squad_y = int(self.game.HEIGHT * 0.1)
+        #squad_width = self.game.WIDTH * 0.18
+        #squad_height = self.game.HEIGHT * 0.45
+        #squad_y = self.game.HEIGHT * 0.1
         #squad_x = self.game.WIDTH - squad_width - self.game.WIDTH * 0.02
         #ramka = pygame.Rect(squad_x, squad_y, squad_width, squad_height)
         #screen.blit(self.squad, ramka)
@@ -506,7 +516,7 @@ class WorldState:
             hint_y = item_screen_rect.y - self.game.HEIGHT * 0.039 #30
             screen.blit(self.world_collect, (hint_x, hint_y))
 
-        if self.get == True:
+        if self.gets:
             screen.blit(self.menu_received_items, (10, 380))
             items = []
             y_txt = 400

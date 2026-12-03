@@ -19,23 +19,27 @@
     8,
     9,
     10,
-    11
+    11,
+    12,
+    13,
+    14,
+    15
   ],
   "plume_2": [
     7
   ],
-  "magic_elixir": 246,
+  "magic_elixir": 366,
   "story_of_the_Almighty": 24,
-  "fencing_textbook": 63,
-  "crystal_of_true_power": 5,
+  "fencing_textbook": 71,
+  "crystal_of_true_power": 13,
   "oak_wood": 6,
   "chamomile": 15,
   "poppy": 10,
-  "notes_for_beginner": 133,
-  "guide_for_the_experienced_traveler": 47,
-  "collection_fencing_exercises": 45,
-  "electrified_crystal_fragments": 182,
-  "charged_crystal_fragment": 54,
-  "concentrated_elixir_of_secret_magic": 37,
-  "highly_concentrated_forbidden_magic": 8
+  "notes_for_beginner": 215,
+  "guide_for_the_experienced_traveler": 76,
+  "collection_fencing_exercises": 74,
+  "electrified_crystal_fragments": 311,
+  "charged_crystal_fragment": 74,
+  "concentrated_elixir_of_secret_magic": 73,
+  "highly_concentrated_forbidden_magic": 11
 }
