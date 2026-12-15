@@ -106,6 +106,8 @@ class ResourceManager:
             # ---- Дом ----
         self.load_image(resource_path("assets/textures/collision_objects/house/GG_house.png"), "gg_house")
         self.load_image(resource_path("assets/textures/collision_objects/house/Neighbour_house.png"), "neighbour_house")
+        self.load_image(resource_path("assets/textures/collision_objects/house/Big_house.png"), "big_house")
+        self.load_image(resource_path("assets/textures/collision_objects/house/White_house.png"), "white_house")
             # ---- Забор ----
                 # ---- ГГ ----
         self.load_image(resource_path("assets/textures/collision_objects/fence/GG/GG_fence_wall.png"), "gg_fence_wall")
@@ -125,6 +127,24 @@ class ResourceManager:
         self.load_image(resource_path("assets/textures/collision_objects/fence/neighbour/Neighbour_fence_right_wall.png"),"neighbour_fence_right_wall")
         self.load_image(resource_path("assets/textures/collision_objects/fence/neighbour/Neighbour_fence_left_angle.png"),"neighbour_fence_left_angle")
         self.load_image(resource_path("assets/textures/collision_objects/fence/neighbour/Neighbour_fence_right_angle.png"),"neighbour_fence_right_angle")
+                # ---- Красный ----
+        self.load_image(resource_path("assets/textures/collision_objects/fence/red/Red_fence_wall.png"), "red_fence_wall")
+        self.load_image(resource_path("assets/textures/collision_objects/fence/red/Red_fence_left_wall.png"),"red_fence_left_wall")
+        self.load_image(resource_path("assets/textures/collision_objects/fence/red/Red_fence_right_wall.png"),"red_fence_right_wall")
+        self.load_image(resource_path("assets/textures/collision_objects/fence/red/Red_fence_left_angle.png"),"red_fence_left_angle")
+        self.load_image(resource_path("assets/textures/collision_objects/fence/red/Red_fence_right_angle.png"),"red_fence_right_angle")
+                # ---- Синий ----
+        self.load_image(resource_path("assets/textures/collision_objects/fence/blue/Blue_fence_wall.png"), "blue_fence_wall")
+        self.load_image(resource_path("assets/textures/collision_objects/fence/blue/Blue_fence_left_wall.png"),"blue_fence_left_wall")
+        self.load_image(resource_path("assets/textures/collision_objects/fence/blue/Blue_fence_right_wall.png"),"blue_fence_right_wall")
+        self.load_image(resource_path("assets/textures/collision_objects/fence/blue/Blue_fence_left_angle.png"),"blue_fence_left_angle")
+        self.load_image(resource_path("assets/textures/collision_objects/fence/blue/Blue_fence_right_angle.png"),"blue_fence_right_angle")
+                # ---- Серый ----
+        self.load_image(resource_path("assets/textures/collision_objects/fence/grey/Grey_fence_wall.png"), "grey_fence_wall")
+        self.load_image(resource_path("assets/textures/collision_objects/fence/grey/Grey_fence_left_wall.png"),"grey_fence_left_wall")
+        self.load_image(resource_path("assets/textures/collision_objects/fence/grey/Grey_fence_right_wall.png"),"grey_fence_right_wall")
+        self.load_image(resource_path("assets/textures/collision_objects/fence/grey/Grey_fence_left_angle.png"),"grey_fence_left_angle")
+        self.load_image(resource_path("assets/textures/collision_objects/fence/grey/Grey_fence_right_angle.png"),"grey_fence_right_angle")
             # ---- Сундуки ----
         self.load_image(resource_path("assets/textures/collision_objects/chests/Old_chest.png"), "old_chest")
         self.load_image(resource_path("assets/textures/collision_objects/chests/Chest.png"), "chest")
