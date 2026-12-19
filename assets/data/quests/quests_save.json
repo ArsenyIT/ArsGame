@@ -1,4 +1,6 @@
 {
-    "active": {},
-    "completed": []
+    "active": {
+        "tom_1/season_1/preface": 0
+    },
+    "passive": {}
 }

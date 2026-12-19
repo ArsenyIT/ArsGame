@@ -10,13 +10,14 @@ class DialogState:
         self.dialog_lines = []  # список реплик (каждая реплика = dict с ключами speaker, text)
         self.current_line = 0  # индекс текущей реплики
         self.chapter_files = [
-            "Tom_1/Season_1/Preface.json",
-            "Tom_1/Season_1/Chapter_1.json",
+            "tom_1/season_1/preface.json",
+            "tom_1/season_1/chapter_1.json",
             #"Tom_1/Season_1/Chapter_2.json",
             #"Tom_1/Season_1/Chapter_3.json",
             #"Tom_1/Season_1/Chapter_4.json"
         ]
         self.current_chapter_index = 0
+        self.end_chapter = {}
         self.set_flag = None
 
     def load_scene(self, filename="tom_1/season_1/preface"):
@@ -30,11 +31,27 @@ class DialogState:
         else:
             # Если data — словарь, нужно извлечь первую сцену или использовать переданный ключ
             self.dialog_lines = []
-        self.current_line = 0
+        with open("assets/data/quests/quests_save.json", "r", encoding="utf-8") as f:
+            data = json.load(f)
+            active_quest = data.get("active")
+            self.end_chapter = data.get("passive")
+            if active_quest is not None:
+                self.current_line = active_quest.get(f"{self.chapter_files[self.current_chapter_index]}")
+                self.current_chapter_index = self.end_chapter.get(f"{self.chapter_files[self.current_chapter_index]}")
+            else:
+                self.current_line = 0
+                self.current_chapter_index = 0
 
     def get_flags(self, dialog_lines):
         flags = dialog_lines[self.current_line]
         self.set_flag = flags.get("set_flag")
+        if self.set_flag != None:
+            full_dialog = {
+                "active": {f"{self.chapter_files[self.current_chapter_index]}": self.current_line + 1},
+                "passive": self.end_chapter
+            }
+            with open("assets/data/quests/quests_save.json", "w", encoding="utf-8") as f:
+                json.dump(full_dialog, f, ensure_ascii=False, indent=2)
 
     def on_enter(self):
         self.dialog_window = self.game.resources.get_image("dialog_box")
@@ -84,12 +101,18 @@ class DialogState:
             if self.set_flag != None:
                 self.game.change_state("world")
                 self.set_flag = None
-            elif self.current_line + 1 < len(self.dialog_lines):
+            if self.current_line + 1 < len(self.dialog_lines):
                 self.current_line += 1
                 self.get_flags(self.dialog_lines)
             else:
                 if self.current_chapter_index + 1 < len(self.chapter_files):
+                    self.end_chapter[self.chapter_files[self.current_chapter_index - 1]] = self.current_chapter_index - 1
                     self.current_chapter_index += 1
+                    with open("assets/data/quests/quests_save.json", "w", encoding="utf-8") as f:
+                        json.dump({
+                        "active": {f"{self.chapter_files[self.current_chapter_index]}": 0},
+                        "passive": self.end_chapter
+                        }, f, ensure_ascii=False, indent=2)
                     self.load_scene(self.chapter_files[self.current_chapter_index])
                 else:
                     self.game.change_state("world")
