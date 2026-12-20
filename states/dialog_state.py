@@ -22,7 +22,7 @@ class DialogState:
         self.id_map = 0
 
     def load_quest(self):
-        with open("assets/data/quests/quests_save.json", "r", encoding="utf-8") as f:
+        with open(resource_path("assets/data/quests/quests_save.json"), "r", encoding="utf-8") as f:
             data = json.load(f)
             active_quest = data.get("active")
             self.end_chapter = data.get("passive")
@@ -39,11 +39,11 @@ class DialogState:
             "active": {f"{self.current_chapter_index}": self.current_line + 1},
             "passive": self.end_chapter
         }
-        with open("assets/data/quests/quests_save.json", "w", encoding="utf-8") as f:
+        with open(resource_path("assets/data/quests/quests_save.json"), "w", encoding="utf-8") as f:
             json.dump(full_dialog, f, ensure_ascii=False, indent=2)
 
     def save_map_id(self, id):
-        with open("assets/data/id_map.json", "w", encoding="utf-8") as f:
+        with open(resource_path("assets/data/id_map.json"), "w", encoding="utf-8") as f:
             json.dump(id, f, ensure_ascii=False, indent=2)
 
     def load_scene(self, filename="tom_1/season_1/preface"):

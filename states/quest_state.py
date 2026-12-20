@@ -2,6 +2,8 @@ import json
 
 import pygame
 from input_handler import InputHandler
+from utils import resource_path
+
 
 class QuestState:
     def __init__(self, game):
@@ -17,12 +19,12 @@ class QuestState:
 
     def on_enter(self):
         self.menu = self.game.resources.get_image("quest_menu")
-        with open("assets/data/quests/quests_save.json", "r", encoding="utf-8") as f:
+        with open(resource_path("assets/data/quests/quests_save.json"), "r", encoding="utf-8") as f:
             data = json.load(f)
             active = data.get("active")
             quest = list(active.keys())
             self.active_quest_id = int(quest[0])
-        with open("assets/data/quests/quests.json", "r", encoding="utf-8") as f:
+        with open(resource_path("assets/data/quests/quests.json"), "r", encoding="utf-8") as f:
             quest_data = json.load(f)
             name = quest_data.get(self.quests[self.active_quest_id])
             self.quest_name = name.get("name")

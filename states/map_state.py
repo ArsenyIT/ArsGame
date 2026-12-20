@@ -2,6 +2,9 @@ import pygame
 from input_handler import InputHandler
 import json
 
+from utils import resource_path
+
+
 class MapState:
     def __init__(self, game):
         self.game = game
@@ -10,7 +13,7 @@ class MapState:
 
     def on_enter(self):
         self.type_map = self.game.type_map
-        with open("assets/data/id_map.json", "r", encoding="utf-8") as f:
+        with open(resource_path("assets/data/id_map.json"), "r", encoding="utf-8") as f:
             data = json.load(f)
             self.id_map = data
         if self.type_map == "World_1":
