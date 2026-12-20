@@ -156,6 +156,7 @@ class ResourceManager:
 
         # ---- Карты ----
         self.load_image(resource_path("assets/textures/maps/Map_1.png"), "map_1")
+        self.load_image(resource_path("assets/textures/maps/Map_2.png"), "map_2")
         self.load_image(resource_path("assets/textures/maps/GG_house_map_1.png"), "gg_house_map_1")
 
         # ---- Предметы ----
@@ -335,3 +336,6 @@ class ResourceManager:
 
         # ---- Пин ----
         self.load_image(resource_path("assets/textures/pin/Pin.png"), "pin")
+
+        # ---- Меню квестов ----
+        self.load_image(resource_path("assets/textures/Quest_menu.png"), "quest_menu")

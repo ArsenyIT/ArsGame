@@ -1,15 +1,20 @@
 import pygame
 from input_handler import InputHandler
+import json
 
 class MapState:
     def __init__(self, game):
         self.game = game
         self.type_map = "World_1"
+        self.id_map = 0
 
     def on_enter(self):
         self.type_map = self.game.type_map
+        with open("assets/data/id_map.json", "r", encoding="utf-8") as f:
+            data = json.load(f)
+            self.id_map = data
         if self.type_map == "World_1":
-            self.map = self.game.resources.get_image("map_1")
+            self.map = self.game.resources.get_image(f"map_{self.id_map+1}")
         elif self.type_map == "House":
             self.map = self.game.resources.get_image("gg_house_map_1")
 

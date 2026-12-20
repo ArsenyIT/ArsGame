@@ -131,9 +131,10 @@ class Player:
             return True
         return False
 
-    def save_position(self, filename, position):
+    def save_position(self, filename, position, type):
         with open(filename, 'w', encoding='utf-8') as f:
-            json.dump(position, f, ensure_ascii=False, indent=2)
+            full_position = {type: position}
+            json.dump(full_position, f, ensure_ascii=False, indent=2)
         print("Позиция сохранена")
 
     def save_party(self, filename):

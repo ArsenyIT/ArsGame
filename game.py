@@ -90,7 +90,7 @@ class Game:
             self.player.save_party(resource_path("assets/data/party_save.json"))
             saved = True
         if self.position_modified:
-            self.player.save_position(resource_path("assets/data/position.json"), self.hero_pos)
+            self.player.save_position(resource_path("assets/data/position.json"), self.hero_pos, self.type_map)
             saved = True
             self.position_modified = False
         if saved:

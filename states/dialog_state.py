@@ -17,8 +17,34 @@ class DialogState:
             #"Tom_1/Season_1/Chapter_4.json"
         ]
         self.current_chapter_index = 0
-        self.end_chapter = {}
+        self.end_chapter = []
         self.set_flag = None
+        self.id_map = 0
+
+    def load_quest(self):
+        with open("assets/data/quests/quests_save.json", "r", encoding="utf-8") as f:
+            data = json.load(f)
+            active_quest = data.get("active")
+            self.end_chapter = data.get("passive")
+            if active_quest is not None:
+                quest_id = list(active_quest.keys())
+                self.current_chapter_index = int(quest_id[0])
+                self.current_line = active_quest.get(quest_id[0])
+            else:
+                self.current_line = 0
+                self.current_chapter_index = 0
+
+    def save_quest(self):
+        full_dialog = {
+            "active": {f"{self.current_chapter_index}": self.current_line + 1},
+            "passive": self.end_chapter
+        }
+        with open("assets/data/quests/quests_save.json", "w", encoding="utf-8") as f:
+            json.dump(full_dialog, f, ensure_ascii=False, indent=2)
+
+    def save_map_id(self, id):
+        with open("assets/data/id_map.json", "w", encoding="utf-8") as f:
+            json.dump(id, f, ensure_ascii=False, indent=2)
 
     def load_scene(self, filename="tom_1/season_1/preface"):
         full_path = os.path.join(resource_path("assets/data/dialogues"), filename)
@@ -31,27 +57,12 @@ class DialogState:
         else:
             # Если data — словарь, нужно извлечь первую сцену или использовать переданный ключ
             self.dialog_lines = []
-        with open("assets/data/quests/quests_save.json", "r", encoding="utf-8") as f:
-            data = json.load(f)
-            active_quest = data.get("active")
-            self.end_chapter = data.get("passive")
-            if active_quest is not None:
-                self.current_line = active_quest.get(f"{self.chapter_files[self.current_chapter_index]}")
-                self.current_chapter_index = self.end_chapter.get(f"{self.chapter_files[self.current_chapter_index]}")
-            else:
-                self.current_line = 0
-                self.current_chapter_index = 0
 
     def get_flags(self, dialog_lines):
         flags = dialog_lines[self.current_line]
         self.set_flag = flags.get("set_flag")
         if self.set_flag != None:
-            full_dialog = {
-                "active": {f"{self.chapter_files[self.current_chapter_index]}": self.current_line + 1},
-                "passive": self.end_chapter
-            }
-            with open("assets/data/quests/quests_save.json", "w", encoding="utf-8") as f:
-                json.dump(full_dialog, f, ensure_ascii=False, indent=2)
+            self.save_quest()
 
     def on_enter(self):
         self.dialog_window = self.game.resources.get_image("dialog_box")
@@ -63,6 +74,7 @@ class DialogState:
             filename = self.chapter_files[self.current_chapter_index]
 
         self.load_scene(filename)
+        self.load_quest()
 
         # Создаём шрифты
         self.font = pygame.font.Font(None, 28)
@@ -97,8 +109,11 @@ class DialogState:
 
     def update(self, dt, events):
         if InputHandler.is_key_pressed(events, pygame.K_SPACE) or InputHandler.is_key_pressed(events, pygame.K_RETURN):
-            # Если есть следующая реплика
+            # Если есть флаг
             if self.set_flag != None:
+                if self.set_flag == "world_1_map_unlock":
+                    self.id_map += 1
+                    self.save_map_id(self.id_map)
                 self.game.change_state("world")
                 self.set_flag = None
             if self.current_line + 1 < len(self.dialog_lines):
@@ -106,13 +121,11 @@ class DialogState:
                 self.get_flags(self.dialog_lines)
             else:
                 if self.current_chapter_index + 1 < len(self.chapter_files):
-                    self.end_chapter[self.chapter_files[self.current_chapter_index - 1]] = self.current_chapter_index - 1
+                    self.end_chapter.append(self.current_chapter_index)
+                    self.game.change_state("world")
                     self.current_chapter_index += 1
-                    with open("assets/data/quests/quests_save.json", "w", encoding="utf-8") as f:
-                        json.dump({
-                        "active": {f"{self.chapter_files[self.current_chapter_index]}": 0},
-                        "passive": self.end_chapter
-                        }, f, ensure_ascii=False, indent=2)
+                    self.current_line = -1
+                    self.save_quest()
                     self.load_scene(self.chapter_files[self.current_chapter_index])
                 else:
                     self.game.change_state("world")

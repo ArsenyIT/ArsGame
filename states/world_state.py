@@ -1,5 +1,3 @@
-from idlelib.iomenu import encoding
-
 import pygame
 import json
 from camera import Camera
@@ -10,8 +8,8 @@ import time
 import random
 
 MAP_FILES = {
-    "World_1": "assets/maps/map.json",
-    "House": "assets/maps/gg_house.json",
+    "World_1": ["assets/maps/map.json", "assets/maps/map_2.json"],
+    "House": ["assets/maps/gg_house.json"],
 }
 DEFAULT_SPAWNS = {
     "World_1": (7000, 7500),
@@ -31,6 +29,7 @@ class WorldState:
         self.gets = False
         self.map_name = "World_1"
         self.game.type_map = self.map_name
+        self.id_map = 0
         self.near_item_data = None
         self.hint_font = pygame.font.Font(None, 24)
         self.font = pygame.font.Font(None, 16)
@@ -66,26 +65,39 @@ class WorldState:
     def on_enter(self):
         # Загрузить карту, спрайты, инициализировать положение игрока
         if self.next_spawn:
-            hero_x, hero_y = self.next_spawn
+            self.hero_x, self.hero_y = self.next_spawn
             self.next_spawn = None
         else:
-            hero_x, hero_y = DEFAULT_SPAWNS.get(self.map_name, (7000, 7500))
-        with open(resource_path("assets/data/position.json"), "r", encoding="utf-8") as f:
-            self.position = json.load(f)
-            if len(self.position) > 0:
-                hero_x, hero_y = self.position[0], self.position[1]
+            with open(resource_path("assets/data/position.json"), "r", encoding="utf-8") as f:
+                positions = json.load(f)
+                type = list(positions.keys())
+                self.map_name = type[0]
+                self.game.type_map = self.map_name
+                map_position = positions.get(self.map_name)
+                if len(map_position) > 0:
+                    self.hero_x, self.hero_y = map_position[0], map_position[1]
         self.hero_width = int(self.game.WIDTH * 0.0329) #45
         self.hero_height = int(self.game.HEIGHT * 0.12) #90
-        self.hero_rect = pygame.Rect(hero_x, hero_y, self.hero_width, self.hero_height)
-        self.game.hero_pos = (hero_x // 50 + self.hero_width // 2 + 120, hero_y // 50 + self.hero_height // 2 + 450)
+        self.hero_rect = pygame.Rect(self.hero_x, self.hero_y, self.hero_width, self.hero_height)
+        self.game.hero_pos = (self.hero_x // 50 + self.hero_width // 2 + 120, self.hero_y // 50 + self.hero_height // 2 + 450)
         with open(resource_path("assets/data/items_state.json"), "r", encoding="utf-8") as f:
             all_state = json.load(f)
         self.items_state = all_state.get(self.map_name, {})
         with open(resource_path("assets/data/chest_loot.json"), "r", encoding="utf-8") as f:
             self.chest_loot = json.load(f)
-        map_file = MAP_FILES[self.map_name]
-        with open(resource_path(map_file), "r", encoding="utf-8") as f:
-            map_json = json.load(f)
+        with open("assets/data/id_map.json", "r", encoding="utf-8") as f:
+            data = json.load(f)
+            self.id_map = data
+            self.offset(self.id_map)
+        maps = MAP_FILES[self.map_name]
+        if self.map_name == "World_1":
+            map_file = maps[self.id_map]
+            with open(resource_path(map_file), "r", encoding="utf-8") as f:
+                map_json = json.load(f)
+        else:
+            map_file = maps[0]
+            with open(resource_path(map_file), "r", encoding="utf-8") as f:
+                map_json = json.load(f)
         map_width = map_json["width"] * self.tile_size
         map_height = map_json["height"] * self.tile_size
         self.ground_data = None
@@ -250,6 +262,20 @@ class WorldState:
         self.game.position_modified = self.position_modified
         self.game.save_all()
 
+    def offset(self, id):
+        with open("assets/data/offsets.json", "r", encoding="utf-8") as f:
+            data = json.load(f)
+            map = data.get(self.map_name)
+            offset = map[f"{id}"].get("offset")
+            done = map[f"{id}"].get("done")
+            if done == "False":
+                self.hero_rect.x, self.hero_rect.y = self.hero_rect.x + offset[0], self.hero_rect.y + offset[1]
+                self.game.hero_pos = (self.hero_rect.x + offset[0], self.hero_rect.y + offset[1])
+                self.game.position_modified = True
+                data["World_1"][f"{id}"]["done"] = "True"
+            with open("assets/data/offsets.json", "w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False, indent=2)
+
     def try_enter_door(self, door):
         name = door["name"]
         if self.map_name == "World_1" and name == "gg_door":
@@ -315,16 +341,22 @@ class WorldState:
     def update(self, dt, events):
         # Обработать ввод для перемещения, открытия меню, начала диалога и т.д.
         if InputHandler.is_key_pressed(events, pygame.K_b):
+            self.game.type_map = self.map_name
             self.game.change_state("inventory")
         if InputHandler.is_key_pressed(events, pygame.K_c):
+            self.game.type_map = self.map_name
             self.game.change_state("character")
         if InputHandler.is_key_pressed(events, pygame.K_m):
+            self.game.type_map = self.map_name
             self.game.change_state("map")
         if InputHandler.is_key_pressed(events, pygame.K_j):
+            self.game.type_map = self.map_name
             self.game.change_state("quest_log")
         if InputHandler.is_key_pressed(events, pygame.K_g):
+            self.game.type_map = self.map_name
             self.game.change_state("tutorials")
         if InputHandler.is_key_pressed(events, pygame.K_t):
+            self.game.type_map = self.map_name
             self.game.change_state("party")
         if InputHandler.is_key_pressed(events, pygame.K_f):
             if self.near_door_data is not None:
@@ -352,6 +384,7 @@ class WorldState:
                 self.save_items_state()  # Отдельный метод — сохранить items_state.json
                 self.near_item_data = None
             else:
+                self.game.type_map = self.map_name
                 self.game.change_state("dialog")
 
         if InputHandler.is_key_pressed(events, pygame.K_F1):
@@ -421,6 +454,7 @@ class WorldState:
         self.save_timer += dt
         if self.save_timer >= self.save_interval:
             self.game.position_modified = True
+            self.game.type_map = self.map_name
             self.save_timer = 0.0
 
         if self.gets:
